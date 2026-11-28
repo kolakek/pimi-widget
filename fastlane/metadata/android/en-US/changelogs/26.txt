@@ -1,0 +1,6 @@
+* Option to set a fixed weather location
+* Location permission now optional
+* Option to choose your calendar app
+* Option to adjust solid widget colors
+* Translation improvements
+* Code refactoring and bug fixes
