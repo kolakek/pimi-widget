@@ -23,8 +23,7 @@ import com.kolakek.pimiwidget.R
 
 enum class AppIconStylePref(val key: String, @StringRes val labelRes: Int) {
     FLAT_SKETCH(KEY_APP_ICON_STYLE_FLAT_SKETCH, R.string.config_icon_style_outlined),
-    TWINKLE_SHADOW(KEY_APP_ICON_STYLE_TWINKLE_SHADOW, R.string.config_icon_style_filled),
-    FOLLOW_WIDGET(KEY_APP_ICON_STYLE_WIDGET, R.string.config_option_follow_widget);
+    TWINKLE_SHADOW(KEY_APP_ICON_STYLE_TWINKLE_SHADOW, R.string.config_icon_style_filled);
 
     companion object {
         val DEFAULT = FLAT_SKETCH

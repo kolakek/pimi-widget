@@ -17,13 +17,16 @@
 
 package com.kolakek.pimiwidget.settings
 
+import android.app.Activity
 import android.app.WallpaperManager
+import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
 
 fun Context.wallpaperColor(): Int? = WallpaperManager.getInstance(this)
     .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.primaryColor?.toArgb()
@@ -38,3 +41,12 @@ fun Context.startActivitySafely(intent: Intent) {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) { }
 }
+
+val Activity.appWidgetId: Int
+    get() = intent.getIntExtra(
+        AppWidgetManager.EXTRA_APPWIDGET_ID,
+        AppWidgetManager.INVALID_APPWIDGET_ID
+    )
+
+val Fragment.appWidgetId: Int
+    get() = requireActivity().appWidgetId

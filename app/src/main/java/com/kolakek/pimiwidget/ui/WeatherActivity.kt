@@ -127,8 +127,7 @@ class WeatherActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        val settings = SettingsRepository.loadWidgetSettings(this)
-        WidgetUpdater.refreshWeather(this, settings, viewModel.weatherData.value)
+        WidgetUpdater.refreshWeather(this, viewModel.weatherData.value)
     }
 
     private fun displayNoDataInfo(settings: AppSettings) {

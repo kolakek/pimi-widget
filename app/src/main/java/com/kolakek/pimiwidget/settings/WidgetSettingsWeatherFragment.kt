@@ -21,17 +21,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import androidx.work.ExistingPeriodicWorkPolicy
 import com.kolakek.pimiwidget.R
 import com.kolakek.pimiwidget.data.DataRepository
-import com.kolakek.pimiwidget.data.KEY_TEMP_UNIT_LIST
 import com.kolakek.pimiwidget.data.KEY_WEATHER_APP_LIST
 import com.kolakek.pimiwidget.data.KEY_WEATHER_SWITCH
 import com.kolakek.pimiwidget.data.SettingsRepository
-import com.kolakek.pimiwidget.data.TempUnitPref
 import com.kolakek.pimiwidget.utility.AppLookup
 import com.kolakek.pimiwidget.data.WeatherApp
 import com.kolakek.pimiwidget.ui.AppOption
@@ -48,13 +45,16 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
     private val locationField get() = findPreference<Preference>(KEY_FIELD_LOCATION_SOURCE)
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        preferenceManager.sharedPreferencesName = SettingsRepository.widgetPrefsName(
+            requireActivity().appWidgetId
+        )
         setPreferencesFromResource(R.xml.pimi_widget_prefs_weather, rootKey)
 
         val context = requireContext()
 
         val weatherSwitch = findPreference<TwoStatePreference>(KEY_WEATHER_SWITCH)
-        val tempUnitList = findPreference<ListPreference>(KEY_TEMP_UNIT_LIST)
         val weatherAppList = findPreference<Preference>(KEY_WEATHER_APP_LIST)
+        val tempUnitField = findPreference<Preference>(KEY_FIELD_TEMP_UNIT)
 
         weatherSwitch?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue == true) {
@@ -65,12 +65,10 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
             }
             weatherHandler.weatherSwitchCallback(newValue == true)
         }
-        tempUnitList?.setOptions(
-            options = TempUnitPref.entries,
-            default = TempUnitPref.DEFAULT,
-            keyOf = { it.key },
-            labelOf = { it.labelRes }
-        )
+        tempUnitField?.setOnPreferenceClickListener {
+            openSubScreen(WidgetSettingsTempFragment())
+            true
+        }
         weatherAppList?.setOnPreferenceClickListener {
             showWeatherAppPicker()
             true
@@ -80,19 +78,21 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
             true
         }
         updateWeatherLocationSummary()
+        updateWeatherTempUnitSummary()
         updateWeatherAppSummary()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        weatherHandler.refreshSwitch()
+        weatherHandler.refreshSwitch(appWidgetId)
     }
 
     override fun onResume() {
         super.onResume()
         updateWeatherLocationSummary()
+        updateWeatherTempUnitSummary()
         updateWeatherAppSummary()
-        weatherHandler.refreshSwitch()
+        weatherHandler.refreshSwitch(appWidgetId)
     }
 
     private fun updateWeatherLocationSummary() {
@@ -114,18 +114,25 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
         val choices = WeatherApp.entries
             .filter { it == WeatherApp.PIMI || AppLookup.isAppInstalled(context, it.packageName) }
             .map {
-                val icon = if (it == WeatherApp.PIMI) context.applicationInfo.loadIcon(packageManager) else packageManager.getApplicationIcon(it.packageName)
+                val icon =
+                    if (it == WeatherApp.PIMI) context.applicationInfo.loadIcon(packageManager) else packageManager.getApplicationIcon(
+                        it.packageName
+                    )
                 AppOption(it.key, getString(it.labelRes), icon)
             }
 
         requireActivity().showAppPickerSheet(
             R.string.config_weather_app,
             choices,
-            SettingsRepository.getWeatherApp(context).key,
+            SettingsRepository.getWeatherApp(context, appWidgetId).key,
             R.string.config_weather_app_request,
             ISSUE_TRACKER_URL
         ) { key ->
-            SettingsRepository.setWeatherApp(context, WeatherApp.entries.first { it.key == key })
+            SettingsRepository.setWeatherApp(
+                context,
+                appWidgetId,
+                WeatherApp.entries.first { it.key == key }
+            )
             updateWeatherAppSummary()
         }
     }
@@ -133,7 +140,15 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
     private fun updateWeatherAppSummary() {
         findPreference<Preference>(KEY_WEATHER_APP_LIST)?.summary = getString(
             R.string.config_weather_app_summary,
-            getString(SettingsRepository.getWeatherApp(requireContext()).labelRes)
+            getString(
+                SettingsRepository.getWeatherApp(requireContext(), appWidgetId).labelRes
+            )
+        )
+    }
+
+    private fun updateWeatherTempUnitSummary() {
+        findPreference<Preference>(KEY_FIELD_TEMP_UNIT)?.summary = getString(
+            SettingsRepository.getTempUnitPref(requireContext()).labelRes
         )
     }
 }

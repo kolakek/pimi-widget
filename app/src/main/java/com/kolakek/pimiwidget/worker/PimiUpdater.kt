@@ -27,7 +27,6 @@ import com.kolakek.pimiwidget.birthday.BirthdayService
 import com.kolakek.pimiwidget.data.DataRepository
 import com.kolakek.pimiwidget.location.LocationService
 import com.kolakek.pimiwidget.data.SettingsRepository
-import com.kolakek.pimiwidget.widget.WidgetSettings
 import com.kolakek.pimiwidget.weather.WeatherData
 import com.kolakek.pimiwidget.weather.WeatherService
 import com.kolakek.pimiwidget.widget.WeatherUpdateStatus
@@ -40,7 +39,6 @@ object PimiUpdater {
         context: Context,
         updateAction: UpdateAction,
     ): WorkResult {
-        val settings = SettingsRepository.loadWidgetSettings(context)
         val weatherData: WeatherData?
         val birthdayData: BirthdayData?
         val status: WeatherUpdateStatus
@@ -49,19 +47,19 @@ object PimiUpdater {
             UpdateAction.REFRESH_THEN_FETCH -> {
                 weatherData = DataRepository.loadWeatherData(context)
                 birthdayData = DataRepository.loadBirthdayData(context)
-                status = WidgetUpdater.refreshWidgets(context, settings, weatherData, birthdayData)
-                fetchBirthdays(context, settings)
-                return handleWeather(context, settings, status)
+                status = WidgetUpdater.refreshWidgets(context, weatherData, birthdayData)
+                fetchBirthdays(context)
+                return handleWeather(context, status)
             }
 
             UpdateAction.BIRTHDAY_FETCH_THEN_REFRESH -> {
                 birthdayData = BirthdayService.fetchBirthdays(context)
-                WidgetUpdater.refreshBirthdays(context, settings, birthdayData)
+                WidgetUpdater.refreshBirthdays(context, birthdayData)
                 return WorkResult.WORK_COMPLETE
             }
 
             UpdateAction.WEATHER_FETCH_THEN_REFRESH -> {
-                return handleWeather(context, settings, WeatherUpdateStatus.NEEDS_DATA_AND_REFRESH)
+                return handleWeather(context, WeatherUpdateStatus.NEEDS_DATA_AND_REFRESH)
             }
         }
     }
@@ -71,17 +69,16 @@ object PimiUpdater {
         DataRepository.storeStatusData(context, StatusData(updateStatus, currentTimeMillis))
     }
 
-    private suspend fun fetchBirthdays(context: Context, settings: WidgetSettings) {
-        if (settings.showBirthday) BirthdayService.fetchBirthdays(context)
+    private suspend fun fetchBirthdays(context: Context) {
+        if (SettingsRepository.isBirthdayActive(context)) BirthdayService.fetchBirthdays(context)
     }
 
     @RequiresPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
     private suspend fun handleWeather(
         context: Context,
-        settings: WidgetSettings,
         status: WeatherUpdateStatus
     ): WorkResult {
-        if (!settings.showWeather) return WorkResult.WORK_COMPLETE
+        if (!SettingsRepository.isWeatherActive(context)) return WorkResult.WORK_COMPLETE
 
         when (status) {
             WeatherUpdateStatus.NO_ACTION_NEEDED -> {
@@ -90,15 +87,15 @@ object PimiUpdater {
 
             WeatherUpdateStatus.NEEDS_DATA -> {
                 if (hasNetCapabilityInternet(context)) {
-                    fetchWeather(context, settings)
+                    fetchWeather(context)
                     return WorkResult.DATA_FETCH_COMPLETE
                 } else return WorkResult.NETWORK_UNAVAILABLE
             }
 
             WeatherUpdateStatus.NEEDS_DATA_AND_REFRESH -> {
                 if (hasNetCapabilityInternet(context)) {
-                    val weatherData = fetchWeather(context, settings)
-                    WidgetUpdater.refreshWeather(context, settings, weatherData)
+                    val weatherData = fetchWeather(context)
+                    WidgetUpdater.refreshWeather(context, weatherData)
                     return WorkResult.DATA_UPDATE_COMPLETE
                 } else return WorkResult.NETWORK_UNAVAILABLE
             }
@@ -106,14 +103,10 @@ object PimiUpdater {
     }
 
     @RequiresPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
-    private suspend fun fetchWeather(
-        context: Context,
-        settings: WidgetSettings
-    ): WeatherData {
+    private suspend fun fetchWeather(context: Context): WeatherData {
         val locationData = LocationService.fetchLocation(
             context,
-            settings.locationSource,
-            settings.useLocationFallback
+            SettingsRepository.getLocationSource(context)
         )
         return WeatherService.fetchWeather(context, locationData)
     }

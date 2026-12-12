@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Ver consulta de clima</string>
     <string name="config_debug_button_location">Ver localização</string>
     <string name="config_debug_background_service">Serviço em segundo plano</string>
-    <string name="config_location_fallback">Usar a última localização do dispositivo</string>
-    <string name="config_location_fallback_summary">Quando a localização estiver desativada nas configurações do Android</string>
     <string name="config_weather_location">Localização do clima</string>
     <string name="config_weather_location_device">Localização do dispositivo</string>
     <string name="config_weather_location_device_descr">Segue sua localização</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Mostrar símbolo de Fahrenheit ou Celsius</string>
     <string name="config_title_settings">Configurações</string>
     <string name="config_wind_speed">Velocidade do vento</string>
-    <string name="config_option_follow_widget">Igual ao widget</string>
     <string name="config_unit_millimeters">Milímetros</string>
     <string name="config_unit_centimeters">Centímetros</string>
     <string name="config_unit_inches">Polegadas</string>

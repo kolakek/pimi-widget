@@ -17,8 +17,6 @@
 
 package com.kolakek.pimiwidget.utility
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -39,51 +37,35 @@ object MigrateApp {
         val previousVersionCode = DataRepository.loadVersionCode(context)
 
         if (previousVersionCode < 22) {
-            SettingsRepository.setTempUnitPref(
-                context,
-                TempUnitPref.AUTO
-            )
-            SettingsRepository.setTextColorPref(
-                context,
-                TextColorPref.AUTO
-            )
-            SettingsRepository.setWidgetIconColorPref(
-                context,
-                WidgetIconColorPref.AUTO
-            )
-            SettingsRepository.setWidgetStylePref(
-                context,
-                WidgetStylePref.CLASSIC
-            )
-            SettingsRepository.setAuxDisplayPref(
-                context,
-                AuxDisplayPref.NOTHING
-            )
-            SettingsRepository.setLocationFallbackEnabled(
-                context,
-                true
-            )
+            setWidgetSetting(context) { id ->
+                SettingsRepository.setTempUnitPref(context, TempUnitPref.AUTO)
+                SettingsRepository.setTextColorPref(context, id, TextColorPref.AUTO)
+                SettingsRepository.setWidgetIconColorPref(context, id, WidgetIconColorPref.AUTO)
+                SettingsRepository.setWidgetStylePref(context, id, WidgetStylePref.CLASSIC)
+                SettingsRepository.setAuxDisplayPref(context, id, AuxDisplayPref.NOTHING)
+            }
         }
         if (previousVersionCode < 23) {
             val widgetStyleSolid = WidgetStylePref.SOLID
             val auxDisplayPlace = AuxDisplayPref.PLACE_CONDITION
             val auxDisplayNothing = AuxDisplayPref.NOTHING
 
-            if (SettingsRepository.getWidgetStylePref(context) == widgetStyleSolid) {
-                SettingsRepository.setAuxDisplayPref(context, auxDisplayPlace)
-            } else {
-                SettingsRepository.setAuxDisplayPref(context, auxDisplayNothing)
+            setWidgetSetting(context) { id ->
+                if (SettingsRepository.getWidgetStylePref(context, id) == widgetStyleSolid) {
+                    SettingsRepository.setAuxDisplayPref(context, id, auxDisplayPlace)
+                } else {
+                    SettingsRepository.setAuxDisplayPref(context, id, auxDisplayNothing)
+                }
             }
         }
         if (previousVersionCode < 26) {
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            val appWidgetIds = appWidgetManager.getAppWidgetIds(
-                ComponentName(context, PimiWidget::class.java)
-            )
-            for (appWidgetId in appWidgetIds) {
-                SettingsRepository.setWidgetConfigured(context, appWidgetId, true)
+            setWidgetSetting(context) { id ->
+                SettingsRepository.setWidgetConfigured(context, id, true)
+                SettingsRepository.setAuxDisplayPref(context, id, AuxDisplayPref.AUTO)
             }
-            SettingsRepository.setAuxDisplayPref(context, AuxDisplayPref.AUTO)
+        }
+        if (previousVersionCode < 27) {
+            SettingsRepository.migrateSettings(context)
         }
         DataRepository.storeVersionCode(context)
 
@@ -96,5 +78,14 @@ object MigrateApp {
             context,
             workPolicy = ExistingPeriodicWorkPolicy.UPDATE
         )
+    }
+
+    private fun setWidgetSetting(
+        context: Context,
+        updateSetting: (Int) -> Unit
+    ) {
+        for (appWidgetId in PimiWidget.widgetIds(context)) {
+            updateSetting(appWidgetId)
+        }
     }
 }

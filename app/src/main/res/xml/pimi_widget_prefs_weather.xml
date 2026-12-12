@@ -51,11 +51,10 @@
             android:defaultValue="true"
             app:iconSpaceReserved="false" />
 
-        <ListPreference
-            android:key="temp_list"
+        <Preference
+            android:key="field_temp_unit"
             android:title="@string/config_temp_unit"
-            app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true" />
+            app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 

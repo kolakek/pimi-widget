@@ -28,6 +28,9 @@ class WidgetSettingsIconFragment : CardPreferenceFragment() {
     override val titleRes = R.string.config_icon_style
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        preferenceManager.sharedPreferencesName = SettingsRepository.widgetPrefsName(
+            requireActivity().appWidgetId
+        )
         setPreferencesFromResource(R.xml.pimi_widget_prefs_icon, rootKey)
 
         val context = requireContext()
@@ -36,22 +39,23 @@ class WidgetSettingsIconFragment : CardPreferenceFragment() {
         val styleCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_ICON_STYLE)
         val colorCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_ICON_COLOR)
 
+        previewPreference?.appWidgetId = appWidgetId
         styleCategory?.addRadioGroup(
             options = WidgetIconStylePref.entries,
-            current = SettingsRepository.getWidgetIconStylePref(context),
+            current = SettingsRepository.getWidgetIconStylePref(context, appWidgetId),
             keyOf = { it.key },
             labelOf = { it.labelRes }
         ) { style ->
-            SettingsRepository.setWidgetIconStylePref(context, style)
+            SettingsRepository.setWidgetIconStylePref(context, appWidgetId, style)
             previewPreference?.refresh()
         }
         colorCategory?.addRadioGroup(
             options = WidgetIconColorPref.entries,
-            current = SettingsRepository.getWidgetIconColorPref(context),
+            current = SettingsRepository.getWidgetIconColorPref(context, appWidgetId),
             keyOf = { it.key },
             labelOf = { it.labelRes }
         ) { color ->
-            SettingsRepository.setWidgetIconColorPref(context, color)
+            SettingsRepository.setWidgetIconColorPref(context, appWidgetId, color)
             previewPreference?.refresh()
         }
     }

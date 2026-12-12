@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Weerquery bekijken</string>
     <string name="config_debug_button_location">Locatie bekijken</string>
     <string name="config_debug_background_service">Achtergrondservice</string>
-    <string name="config_location_fallback">Laatste apparaatlocatie gebruiken</string>
-    <string name="config_location_fallback_summary">Als locatie is uitgezet in de Android-instellingen</string>
     <string name="config_weather_location">Weerlocatie</string>
     <string name="config_weather_location_device">Apparaatlocatie</string>
     <string name="config_weather_location_device_descr">Volgt je locatie</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Symbool voor Fahrenheit of Celsius weergeven</string>
     <string name="config_title_settings">Instellingen</string>
     <string name="config_wind_speed">Windsnelheid</string>
-    <string name="config_option_follow_widget">Zoals in de widget</string>
     <string name="config_unit_millimeters">Millimeter</string>
     <string name="config_unit_centimeters">Centimeter</string>
     <string name="config_unit_inches">Inch</string>

@@ -17,6 +17,7 @@
 
 package com.kolakek.pimiwidget.settings
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
@@ -31,8 +32,9 @@ import com.kolakek.pimiwidget.databinding.PrefIconPreviewBinding
 import com.kolakek.pimiwidget.resources.WeatherIcon
 import com.kolakek.pimiwidget.weather.WeatherCode
 
-class IconPreviewPreference(context: Context, attrs: AttributeSet?) :
-    Preference(context, attrs) {
+class IconPreviewPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
+
+    var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     init {
         layoutResource = R.layout.pref_icon_preview
@@ -46,7 +48,7 @@ class IconPreviewPreference(context: Context, attrs: AttributeSet?) :
         val binding = PrefIconPreviewBinding.bind(holder.itemView)
         val container = binding.previewContainer
 
-        val settings = SettingsRepository.loadWidgetSettings(context)
+        val settings = SettingsRepository.loadWidgetSettings(context, appWidgetId)
 
         val background = when (settings.widgetStyle) {
             WidgetStyle.CLASSIC,

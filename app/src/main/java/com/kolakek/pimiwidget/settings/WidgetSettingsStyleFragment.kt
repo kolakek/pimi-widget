@@ -33,6 +33,9 @@ class WidgetSettingsStyleFragment : CardPreferenceFragment() {
     override val titleRes = R.string.config_widget_style
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        preferenceManager.sharedPreferencesName = SettingsRepository.widgetPrefsName(
+            requireActivity().appWidgetId
+        )
         setPreferencesFromResource(R.xml.pimi_widget_prefs_style, rootKey)
 
         val context = requireContext()
@@ -45,32 +48,33 @@ class WidgetSettingsStyleFragment : CardPreferenceFragment() {
 
         val transparencySlider: SliderPreference? = findPreference(KEY_WIDGET_TRANSPARENCY)
 
+        previewPreference?.appWidgetId = appWidgetId
         styleCategory?.addRadioGroup(
             options = WidgetStylePref.entries,
-            current = SettingsRepository.getWidgetStylePref(context),
+            current = SettingsRepository.getWidgetStylePref(context, appWidgetId),
             keyOf = { it.key },
             labelOf = { it.labelRes }
         ) { style ->
-            SettingsRepository.setWidgetStylePref(context, style)
+            SettingsRepository.setWidgetStylePref(context, appWidgetId, style)
             handleVisibility(style, widgetColorCategory, textColorCategory, transparencySlider)
             previewPreference?.refresh()
         }
         textColorCategory?.addRadioGroup(
             options = TextColorPref.entries,
-            current = SettingsRepository.getTextColorPref(context),
+            current = SettingsRepository.getTextColorPref(context, appWidgetId),
             keyOf = { it.key },
             labelOf = { it.labelRes }
         ) { color ->
-            SettingsRepository.setTextColorPref(context, color)
+            SettingsRepository.setTextColorPref(context, appWidgetId, color)
             previewPreference?.refresh()
         }
         widgetColorCategory?.addRadioGroup(
             options = WidgetColorPref.entries,
-            current = SettingsRepository.getWidgetColorPref(context),
+            current = SettingsRepository.getWidgetColorPref(context, appWidgetId),
             keyOf = { it.key },
             labelOf = { it.labelRes }
         ) { color ->
-            SettingsRepository.setWidgetColorPref(context, color)
+            SettingsRepository.setWidgetColorPref(context, appWidgetId, color)
             previewPreference?.refresh()
         }
         widgetThemeList?.setOptions(
@@ -85,7 +89,7 @@ class WidgetSettingsStyleFragment : CardPreferenceFragment() {
             previewPreference?.refresh()
         }
         handleVisibility(
-            SettingsRepository.getWidgetStylePref(context),
+            SettingsRepository.getWidgetStylePref(context, appWidgetId),
             widgetColorCategory,
             textColorCategory,
             transparencySlider

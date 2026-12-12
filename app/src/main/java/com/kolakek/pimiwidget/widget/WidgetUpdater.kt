@@ -18,7 +18,6 @@
 package com.kolakek.pimiwidget.widget
 
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.widget.RemoteViews
 import com.kolakek.pimiwidget.R
@@ -32,17 +31,15 @@ import kotlinx.coroutines.runBlocking
 object WidgetUpdater {
 
     fun updateWidgets(context: Context) {
-        val settings = SettingsRepository.loadWidgetSettings(context)
-
-        val weatherData = if (settings.showWeather) {
+        val weatherData = if (SettingsRepository.isWeatherActive(context)) {
             runBlocking { DataRepository.loadWeatherData(context) }
         } else null
 
-        val birthdayData = if (settings.showBirthday) {
+        val birthdayData = if (SettingsRepository.isBirthdayActive(context)) {
             runBlocking { DataRepository.loadBirthdayData(context) }
         } else null
 
-        updateViews(context, settings, partialUpdate = false) { views, appWidgetId ->
+        updateViews(context, partialUpdate = false) { views, settings, appWidgetId ->
             CoreUpdater.updateViews(context, views, appWidgetId, settings)
             AlarmUpdater.updateViews(context, views, settings)
             WeatherUpdater.updateViews(context, views, settings, weatherData)
@@ -53,13 +50,12 @@ object WidgetUpdater {
 
     fun refreshWidgets(
         context: Context,
-        settings: WidgetSettings,
         weatherData: WeatherData?,
         birthdayData: BirthdayData?
     ): WeatherUpdateStatus {
         var lastWeatherStatus = WeatherUpdateStatus.NO_ACTION_NEEDED
 
-        updateViews(context, settings, partialUpdate = true) { views, _ ->
+        updateViews(context, partialUpdate = true) { views, settings, _ ->
             AlarmUpdater.updateViews(context, views, settings)
             lastWeatherStatus = WeatherUpdater.updateViews(context, views, settings, weatherData)
             val birthdayStatus = BirthdayUpdater.updateViews(context, views, settings, birthdayData)
@@ -70,36 +66,32 @@ object WidgetUpdater {
 
     fun refreshWeather(
         context: Context,
-        settings: WidgetSettings,
         weatherData: WeatherData?
     ) {
-        updateViews(context, settings, partialUpdate = true) { views, _ ->
+        updateViews(context, partialUpdate = true) { views, settings, _ ->
             WeatherUpdater.updateViews(context, views, settings, weatherData)
         }
     }
 
     fun refreshAlarms(context: Context) {
-        val settings = SettingsRepository.loadWidgetSettings(context)
-        updateViews(context, settings, partialUpdate = true) { views, _ ->
+        updateViews(context, partialUpdate = true) { views, settings, _ ->
             AlarmUpdater.updateViews(context, views, settings)
         }
     }
 
     fun refreshBirthdays(context: Context) {
-        val settings = SettingsRepository.loadWidgetSettings(context)
-        val birthdayData = if (settings.showBirthday) {
+        val birthdayData = if (SettingsRepository.isBirthdayActive(context)) {
             runBlocking { DataRepository.loadBirthdayData(context) }
         } else null
 
-        refreshBirthdays(context, settings, birthdayData)
+        refreshBirthdays(context, birthdayData)
     }
 
     fun refreshBirthdays(
         context: Context,
-        settings: WidgetSettings,
         birthdayData: BirthdayData?
     ) {
-        updateViews(context, settings, partialUpdate = true) { views, _ ->
+        updateViews(context, partialUpdate = true) { views, settings, _ ->
             val birthdayStatus = BirthdayUpdater.updateViews(context, views, settings, birthdayData)
             VisibilityUpdater.updateEventViews(views, birthdayStatus)
         }
@@ -117,20 +109,18 @@ object WidgetUpdater {
 
     private inline fun updateViews(
         context: Context,
-        settings: WidgetSettings,
         partialUpdate: Boolean,
-        update: (RemoteViews, Int) -> Unit
+        update: (RemoteViews, WidgetSettings, Int) -> Unit
     ) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
-        val appWidgetIds = appWidgetManager.getAppWidgetIds(
-            ComponentName(context, PimiWidget::class.java)
-        )
-        for (appWidgetId in appWidgetIds) {
+
+        for (appWidgetId in PimiWidget.widgetIds(context)) {
+            val settings = SettingsRepository.loadWidgetSettings(context, appWidgetId)
             val views = RemoteViews(
                 context.packageName,
                 getWidgetLayout(settings.widgetStyle)
             )
-            update(views, appWidgetId)
+            update(views, settings, appWidgetId)
             if (partialUpdate) appWidgetManager.partiallyUpdateAppWidget(appWidgetId, views)
             else appWidgetManager.updateAppWidget(appWidgetId, views)
         }

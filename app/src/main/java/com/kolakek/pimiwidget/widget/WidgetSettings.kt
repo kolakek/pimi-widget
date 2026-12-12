@@ -18,7 +18,6 @@
 package com.kolakek.pimiwidget.widget
 
 import com.kolakek.pimiwidget.data.IconColor
-import com.kolakek.pimiwidget.location.LocationSource
 import com.kolakek.pimiwidget.data.WeatherApp
 import com.kolakek.pimiwidget.data.AuxDisplay
 import com.kolakek.pimiwidget.data.IconStyle
@@ -31,7 +30,6 @@ data class WidgetSettings (
     val showAlarms: Boolean,
     val showWeather: Boolean,
     val showBirthday: Boolean,
-    val useLocationFallback: Boolean,
     val showDailyForecast: Boolean,
     val showWeatherWarning: Boolean,
     val showPermanentAlarm: Boolean,
@@ -45,6 +43,5 @@ data class WidgetSettings (
     val widgetColor: WidgetColor,
     val tempUnit: TempUnit,
     val auxDisplay: AuxDisplay,
-    val weatherApp: WeatherApp,
-    val locationSource: LocationSource
+    val weatherApp: WeatherApp
 )

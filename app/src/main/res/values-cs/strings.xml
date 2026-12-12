@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Zobrazit dotaz na počasí</string>
     <string name="config_debug_button_location">Zobrazit polohu</string>
     <string name="config_debug_background_service">Služba na pozadí</string>
-    <string name="config_location_fallback">Použít poslední polohu zařízení</string>
-    <string name="config_location_fallback_summary">Když je poloha vypnutá v nastavení Androidu</string>
     <string name="config_weather_location">Poloha pro počasí</string>
     <string name="config_weather_location_device">Poloha zařízení</string>
     <string name="config_weather_location_device_descr">Sleduje tvou polohu</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Zobrazit symbol pro Fahrenheit nebo Celsius</string>
     <string name="config_title_settings">Nastavení</string>
     <string name="config_wind_speed">Rychlost větru</string>
-    <string name="config_option_follow_widget">Podle widgetu</string>
     <string name="config_unit_millimeters">Milimetry</string>
     <string name="config_unit_centimeters">Centimetry</string>
     <string name="config_unit_inches">Palce</string>

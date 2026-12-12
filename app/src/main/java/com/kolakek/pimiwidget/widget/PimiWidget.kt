@@ -20,6 +20,7 @@ package com.kolakek.pimiwidget.widget
 import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -31,6 +32,12 @@ import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
 class PimiWidget : AppWidgetProvider() {
+
+    companion object {
+        fun widgetIds(context: Context): IntArray =
+            AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(ComponentName(context, PimiWidget::class.java))
+    }
 
     override fun onUpdate(
         context: Context,
@@ -47,12 +54,12 @@ class PimiWidget : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        appWidgetIds.forEach { SettingsRepository.removeWidgetConfigured(context, it) }
+        appWidgetIds.forEach { SettingsRepository.deleteWidgetSettings(context, it) }
     }
 
     override fun onDisabled(context: Context) {
         WorkManagerHelper.cancelPeriodicWork(context)
-        SettingsRepository.clearAll(context)
+        SettingsRepository.clearGlobalSettings(context)
         runBlocking { DataRepository.deleteAllData(context) }
     }
 

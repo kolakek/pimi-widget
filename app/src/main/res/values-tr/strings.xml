@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Hava durumu sorgusunu görüntüle</string>
     <string name="config_debug_button_location">Konumu görüntüle</string>
     <string name="config_debug_background_service">Arka plan servisi</string>
-    <string name="config_location_fallback">Son cihaz konumunu kullan</string>
-    <string name="config_location_fallback_summary">Android ayarlarında konum kapalıyken</string>
     <string name="config_weather_location">Hava durumu konumu</string>
     <string name="config_weather_location_device">Cihaz konumu</string>
     <string name="config_weather_location_device_descr">Konumunu takip eder</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Fahrenheit veya Celsius sembolünü göster</string>
     <string name="config_title_settings">Ayarlar</string>
     <string name="config_wind_speed">Rüzgar hızı</string>
-    <string name="config_option_follow_widget">Widget ile aynı</string>
     <string name="config_unit_millimeters">Milimetre</string>
     <string name="config_unit_centimeters">Santimetre</string>
     <string name="config_unit_inches">İnç</string>

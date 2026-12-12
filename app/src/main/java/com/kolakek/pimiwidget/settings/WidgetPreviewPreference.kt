@@ -17,6 +17,7 @@
 
 package com.kolakek.pimiwidget.settings
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -40,6 +41,8 @@ import com.kolakek.pimiwidget.widget.WidgetSettings
 
 class WidgetPreviewPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
 
+    var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
     init {
         layoutResource = R.layout.pref_widget_preview
         isSelectable = false
@@ -57,7 +60,7 @@ class WidgetPreviewPreference(context: Context, attrs: AttributeSet?) : Preferen
 
         container.removeAllViews()
 
-        val settings = SettingsRepository.loadWidgetSettings(context)
+        val settings = SettingsRepository.loadWidgetSettings(context, appWidgetId)
 
         val widget = when (settings.widgetStyle) {
             WidgetStyle.CLASSIC ->

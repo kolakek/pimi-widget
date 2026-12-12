@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Προβολή ερωτήματος καιρού</string>
     <string name="config_debug_button_location">Προβολή τοποθεσίας</string>
     <string name="config_debug_background_service">Υπηρεσία παρασκηνίου</string>
-    <string name="config_location_fallback">Χρήση τελευταίας τοποθεσίας συσκευής</string>
-    <string name="config_location_fallback_summary">Όταν η τοποθεσία είναι απενεργοποιημένη στις ρυθμίσεις Android</string>
     <string name="config_weather_location">Τοποθεσία καιρού</string>
     <string name="config_weather_location_device">Τοποθεσία συσκευής</string>
     <string name="config_weather_location_device_descr">Ακολουθεί την τοποθεσία σου</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Εμφάνιση συμβόλου για Fahrenheit ή Celsius</string>
     <string name="config_title_settings">Ρυθμίσεις</string>
     <string name="config_wind_speed">Ταχύτητα ανέμου</string>
-    <string name="config_option_follow_widget">Όπως στο widget</string>
     <string name="config_unit_millimeters">Χιλιοστά</string>
     <string name="config_unit_centimeters">Εκατοστά</string>
     <string name="config_unit_inches">Ίντσες</string>

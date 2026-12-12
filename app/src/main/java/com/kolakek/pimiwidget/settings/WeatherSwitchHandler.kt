@@ -40,9 +40,9 @@ class WeatherSwitchHandler(private val fragment: PreferenceFragmentCompat) {
     private val weatherSwitch get() =
         fragment.findPreference<TwoStatePreference>(KEY_WEATHER_SWITCH)
 
-    fun refreshSwitch() {
+    fun refreshSwitch(appWidgetId: Int) {
         LocationService.enforcePermission(context, fragment.lifecycleScope)
-        weatherSwitch?.isChecked = SettingsRepository.isWeatherEnabled(context)
+        weatherSwitch?.isChecked = SettingsRepository.isWeatherEnabled(context, appWidgetId)
     }
 
     fun weatherSwitchCallback(isChecked: Boolean): Boolean {

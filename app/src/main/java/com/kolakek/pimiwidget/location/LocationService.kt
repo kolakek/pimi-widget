@@ -45,8 +45,7 @@ object LocationService {
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_COARSE_LOCATION])
     suspend fun fetchLocation(
         context: Context,
-        locationSource: LocationSource,
-        useLocationFallback: Boolean
+        locationSource: LocationSource
     ): LocationData {
         when (locationSource) {
             LocationSource.FIXED -> {
@@ -64,7 +63,7 @@ object LocationService {
                     DataRepository.storeLocationData(context, it)
                     return it
                 }
-                getStoredLocation(locationManager, context, useLocationFallback)?.let {
+                getStoredLocation(locationManager, context)?.let {
                     DataRepository.storeLocationData(context, it)
                     return it
                 }
@@ -86,8 +85,8 @@ object LocationService {
                 ) != PERMISSION_GRANTED
 
     fun enforcePermission(context: Context, scope: CoroutineScope) {
-        if (!SettingsRepository.isWeatherEnabled(context) || !isPermissionMissing(context)) return
-        SettingsRepository.setWeatherEnabled(context, false)
+        if (!SettingsRepository.isWeatherActive(context) || !isPermissionMissing(context)) return
+        SettingsRepository.deactivateWeather(context)
         scope.launch {
             DataRepository.deleteWeatherData(context)
             DataRepository.deleteLocationData(context)
@@ -102,9 +101,8 @@ object LocationService {
 
     private suspend fun getStoredLocation(
         locationManager: LocationManager,
-        context: Context,
-        useLocationFallback: Boolean
-    ): LocationData? = if (!locationManager.isLocationEnabled && useLocationFallback) {
+        context: Context
+    ): LocationData? = if (!locationManager.isLocationEnabled) {
         DataRepository.loadLocationData(context)?.copy(locationType = STORED_LOCATION_NAME)
     } else null
 

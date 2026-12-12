@@ -17,11 +17,12 @@
 
 package com.kolakek.pimiwidget.data
 
+internal const val WIDGET_PREFS_NAME = "widget_preferences"
+
 internal const val KEY_WIDGET_CONFIGURED = "widget_configured"
 internal const val KEY_BIRTHDAY_SWITCH = "birthday_switch"
 internal const val KEY_ALARM_SWITCH = "alarm_switch"
 internal const val KEY_WEATHER_SWITCH = "weather_switch"
-internal const val KEY_LOCATION_FALLBACK = "location_fallback"
 internal const val KEY_DAILY_FORECAST = "daily_forecast"
 internal const val KEY_WEATHER_WARNING = "weather_warnings"
 internal const val KEY_PERMANENT_ALARM = "permanent_alarm"
@@ -91,7 +92,6 @@ internal const val KEY_ICON_COLOR_AUTO = "color_auto"
 internal const val KEY_APP_ICON_STYLE_LIST = "app_icon_style_list"
 internal const val KEY_APP_ICON_STYLE_FLAT_SKETCH = "app_icon_style_outlined"
 internal const val KEY_APP_ICON_STYLE_TWINKLE_SHADOW = "app_icon_style_filled"
-internal const val KEY_APP_ICON_STYLE_WIDGET = "app_icon_style_widget"
 
 internal const val KEY_AUX_DISPLAY_LIST = "aux_view_list"
 internal const val KEY_DISPLAY_AUTO = "aux_view_auto"

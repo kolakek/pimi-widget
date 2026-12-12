@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Vezi interogarea meteo</string>
     <string name="config_debug_button_location">Vezi locația</string>
     <string name="config_debug_background_service">Serviciu în fundal</string>
-    <string name="config_location_fallback">Folosește ultima locație a dispozitivului</string>
-    <string name="config_location_fallback_summary">Când locația este dezactivată în setările Android</string>
     <string name="config_weather_location">Locație meteo</string>
     <string name="config_weather_location_device">Locația dispozitivului</string>
     <string name="config_weather_location_device_descr">Îți urmărește locația</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Afișează simbolul pentru Fahrenheit sau Celsius</string>
     <string name="config_title_settings">Setări</string>
     <string name="config_wind_speed">Viteza vântului</string>
-    <string name="config_option_follow_widget">Ca în widget</string>
     <string name="config_unit_millimeters">Milimetri</string>
     <string name="config_unit_centimeters">Centimetri</string>
     <string name="config_unit_inches">Inchi</string>

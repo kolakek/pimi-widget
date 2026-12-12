@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Se vejrforspørgsel</string>
     <string name="config_debug_button_location">Se placering</string>
     <string name="config_debug_background_service">Baggrundstjeneste</string>
-    <string name="config_location_fallback">Brug enhedens seneste placering</string>
-    <string name="config_location_fallback_summary">Når placering er slået fra i Android-indstillingerne</string>
     <string name="config_weather_location">Vejrplacering</string>
     <string name="config_weather_location_device">Enhedens placering</string>
     <string name="config_weather_location_device_descr">Følger din placering</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Vis symbol for Fahrenheit eller Celsius</string>
     <string name="config_title_settings">Indstillinger</string>
     <string name="config_wind_speed">Vindhastighed</string>
-    <string name="config_option_follow_widget">Samme som widget</string>
     <string name="config_unit_millimeters">Millimeter</string>
     <string name="config_unit_centimeters">Centimeter</string>
     <string name="config_unit_inches">Tommer</string>

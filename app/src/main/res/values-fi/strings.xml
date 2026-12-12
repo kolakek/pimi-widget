@@ -25,8 +25,6 @@
     <string name="config_debug_button_weather">Näytä säähaku</string>
     <string name="config_debug_button_location">Näytä sijainti</string>
     <string name="config_debug_background_service">Taustapalvelu</string>
-    <string name="config_location_fallback">Käytä laitteen viimeisintä sijaintia</string>
-    <string name="config_location_fallback_summary">Kun sijainti on poistettu käytöstä Androidin asetuksissa</string>
     <string name="config_weather_location">Sään sijainti</string>
     <string name="config_weather_location_device">Laitteen sijainti</string>
     <string name="config_weather_location_device_descr">Seuraa sijaintiasi</string>
@@ -65,7 +63,6 @@
     <string name="config_show_temp_unit_descr">Näytä Fahrenheit- tai Celsius-symboli</string>
     <string name="config_title_settings">Asetukset</string>
     <string name="config_wind_speed">Tuulen nopeus</string>
-    <string name="config_option_follow_widget">Sama kuin widgetissä</string>
     <string name="config_unit_millimeters">Millimetriä</string>
     <string name="config_unit_centimeters">Senttimetriä</string>
     <string name="config_unit_inches">Tuumaa</string>

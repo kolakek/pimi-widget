@@ -29,6 +29,7 @@ import androidx.preference.PreferenceManager
 import com.kolakek.pimiwidget.location.LocationSource
 import com.kolakek.pimiwidget.ui.AppSettings
 import com.kolakek.pimiwidget.utility.AppLookup
+import com.kolakek.pimiwidget.widget.PimiWidget
 import com.kolakek.pimiwidget.widget.WidgetIntent
 import com.kolakek.pimiwidget.widget.WidgetSettings
 
@@ -45,12 +46,6 @@ object SettingsRepository {
         val iconStyle = when (iconStylePref) {
             AppIconStylePref.TWINKLE_SHADOW -> IconStyle.TWINKLE_SHADOW
             AppIconStylePref.FLAT_SKETCH -> IconStyle.FLAT_SKETCH
-            AppIconStylePref.FOLLOW_WIDGET -> {
-                when (getWidgetIconStylePref(context)) {
-                    WidgetIconStylePref.FLAT_SKETCH -> IconStyle.FLAT_SKETCH
-                    WidgetIconStylePref.TWINKLE_SHADOW -> IconStyle.TWINKLE_SHADOW
-                }
-            }
         }
         val iconColor = if (context.isNightMode()) IconColor.LIGHT else IconColor.DARK
 
@@ -62,22 +57,21 @@ object SettingsRepository {
             pressureUnit = pressureUnitFromPref(pressureUnitPref),
             rainUnit = rainUnitFromPref(rainUnitPref),
             snowUnit = snowUnitFromPref(snowUnitPref),
-            showWeather = isWeatherEnabled(context),
+            showWeather = isWeatherActive(context),
             usesDeviceLocation = usesDeviceLocation(context)
         )
     }
 
-    fun loadWidgetSettings(context: Context): WidgetSettings {
-        val widgetColorPref = getWidgetColorPref(context)
-        val textColorPref = getTextColorPref(context)
-        val iconColorPref = getWidgetIconColorPref(context)
-        val iconStylePref = getWidgetIconStylePref(context)
-        val widgetStylePref = getWidgetStylePref(context)
-        val widgetThemePref = getWidgetThemePref(context)
+    fun loadWidgetSettings(context: Context, appWidgetId: Int): WidgetSettings {
+        val widgetColorPref = getWidgetColorPref(context, appWidgetId)
+        val textColorPref = getTextColorPref(context, appWidgetId)
+        val iconColorPref = getWidgetIconColorPref(context, appWidgetId)
+        val iconStylePref = getWidgetIconStylePref(context, appWidgetId)
+        val widgetStylePref = getWidgetStylePref(context, appWidgetId)
+        val widgetThemePref = getWidgetThemePref(context, appWidgetId)
+        val auxDisplayPref = getAuxDisplayPref(context, appWidgetId)
+        val weatherApp = getWeatherApp(context, appWidgetId)
         val tempUnitPref = getTempUnitPref(context)
-        val auxDisplayPref = getAuxDisplayPref(context)
-        val weatherLocationPref = getLocationSourcePref(context)
-        val weatherApp = getWeatherApp(context)
 
         val widgetColor = when (widgetColorPref) {
             WidgetColorPref.DYNAMIC -> when (widgetThemePref) {
@@ -98,7 +92,6 @@ object SettingsRepository {
                     -> textColorForWallpaper(context)
                 WidgetStylePref.SOLID -> TextColor.DYNAMIC
             }
-
             TextColorPref.DARK -> TextColor.DARK
             TextColorPref.LIGHT -> TextColor.LIGHT
         }
@@ -135,26 +128,20 @@ object SettingsRepository {
                     if (usesFixedLocation(context)) AuxDisplay.PLACE_CONDITION
                     else AuxDisplay.NOTHING
             }
-
             AuxDisplayPref.NOTHING -> AuxDisplay.NOTHING
             AuxDisplayPref.PLACE_CONDITION -> AuxDisplay.PLACE_CONDITION
             AuxDisplayPref.UPDATE_TIME -> AuxDisplay.UPDATE_TIME
         }
-        val locationSource = when (weatherLocationPref) {
-            LocationSourcePref.DEVICE -> LocationSource.DEVICE
-            LocationSourcePref.FIXED -> LocationSource.FIXED
-        }
         return WidgetSettings(
-            showAlarms = isAlarmEnabled(context),
-            showWeather = isWeatherEnabled(context),
-            showBirthday = isBirthdayEnabled(context),
-            useLocationFallback = isLocationFallbackEnabled(context),
-            showDailyForecast = isDailyForecastEnabled(context),
-            showWeatherWarning = isWeatherWarningEnabled(context),
-            showPermanentAlarm = isPermanentAlarmIconEnabled(context),
-            showTempUnit = isTempUnitDisplayEnabled(context),
-            backgroundAlpha = getWidgetAlpha(context),
-            calendarApp = getCalendarApp(context),
+            showAlarms = isAlarmEnabled(context, appWidgetId),
+            showWeather = isWeatherEnabled(context, appWidgetId),
+            showBirthday = isBirthdayEnabled(context, appWidgetId),
+            showDailyForecast = isDailyForecastEnabled(context, appWidgetId),
+            showWeatherWarning = isWeatherWarningEnabled(context, appWidgetId),
+            showPermanentAlarm = isPermanentAlarmIconEnabled(context, appWidgetId),
+            showTempUnit = isTempUnitDisplayEnabled(context, appWidgetId),
+            backgroundAlpha = getWidgetAlpha(context, appWidgetId),
+            calendarApp = getCalendarApp(context, appWidgetId),
             tempUnit = tempUnitFromPref(tempUnitPref),
             iconStyle = iconStyle,
             widgetStyle = widgetStyle,
@@ -162,93 +149,60 @@ object SettingsRepository {
             textColor = textColor,
             widgetColor = widgetColor,
             auxDisplay = auxDisplay,
-            weatherApp = weatherApp,
-            locationSource = locationSource
+            weatherApp = weatherApp
         )
     }
 
-    fun clearAll(context: Context) = prefs(context).edit { clear() }
+    fun widgetPrefsName(appWidgetId: Int) = "${WIDGET_PREFS_NAME}_$appWidgetId"
 
-    fun isWidgetConfigured(context: Context, appWidgetId: Int): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("${KEY_WIDGET_CONFIGURED}_$appWidgetId", false)
-    }
+    fun deleteWidgetSettings(context: Context, appWidgetId: Int) =
+        context.deleteSharedPreferences(widgetPrefsName(appWidgetId))
 
-    fun setWidgetConfigured(context: Context, appWidgetId: Int, value: Boolean) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            putBoolean("${KEY_WIDGET_CONFIGURED}_$appWidgetId", value)
-        }
-    }
+    fun clearGlobalSettings(context: Context) = globalPrefs(context).edit { clear() }
 
-    fun removeWidgetConfigured(context: Context, appWidgetId: Int) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            remove("${KEY_WIDGET_CONFIGURED}_$appWidgetId")
-        }
-    }
+    fun isWidgetConfigured(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_WIDGET_CONFIGURED, false)
 
-    fun isWeatherEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_WEATHER_SWITCH, false)
-    }
+    fun setWidgetConfigured(context: Context, appWidgetId: Int, value: Boolean) =
+        prefs(context, appWidgetId).edit { putBoolean(KEY_WIDGET_CONFIGURED, value) }
 
-    fun setWeatherEnabled(context: Context, value: Boolean) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            putBoolean(KEY_WEATHER_SWITCH, value)
-        }
-    }
+    fun isWeatherEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_WEATHER_SWITCH, false)
 
-    fun isBirthdayEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_BIRTHDAY_SWITCH, false)
-    }
+    fun setWeatherEnabled(context: Context, appWidgetId: Int, value: Boolean) =
+        prefs(context, appWidgetId).edit { putBoolean(KEY_WEATHER_SWITCH, value) }
 
-    private fun isAlarmEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_ALARM_SWITCH, false)
-    }
+    fun isBirthdayEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_BIRTHDAY_SWITCH, false)
 
-    private fun isDailyForecastEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_DAILY_FORECAST, true)
-    }
+    fun setBirthdayEnabled(context: Context, appWidgetId: Int, value: Boolean) =
+        prefs(context, appWidgetId).edit { putBoolean(KEY_BIRTHDAY_SWITCH, value) }
 
-    private fun isWeatherWarningEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_WEATHER_WARNING, true)
-    }
+    private fun isAlarmEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_ALARM_SWITCH, false)
 
-    private fun isLocationFallbackEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_LOCATION_FALLBACK, true)
-    }
+    private fun isDailyForecastEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_DAILY_FORECAST, true)
 
-    fun setLocationFallbackEnabled(context: Context, pref: Boolean) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            putBoolean(KEY_LOCATION_FALLBACK, pref)
-        }
-    }
+    private fun isWeatherWarningEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_WEATHER_WARNING, true)
 
-    private fun isPermanentAlarmIconEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_PERMANENT_ALARM, false)
-    }
+    private fun isPermanentAlarmIconEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_PERMANENT_ALARM, false)
 
-    private fun isTempUnitDisplayEnabled(context: Context): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_SHOW_TEMP_UNIT, true)
-    }
+    private fun isTempUnitDisplayEnabled(context: Context, appWidgetId: Int): Boolean =
+        prefs(context, appWidgetId).getBoolean(KEY_SHOW_TEMP_UNIT, true)
 
-    private fun getWidgetAlpha(context: Context): Int {
-        val transparency = PreferenceManager.getDefaultSharedPreferences(context)
-            .getInt(KEY_WIDGET_TRANSPARENCY, 0)
+    private fun getWidgetAlpha(context: Context, appWidgetId: Int): Int {
+        val transparency = prefs(context, appWidgetId).getInt(KEY_WIDGET_TRANSPARENCY, 0)
         return (100 - transparency) * 255 / 100
     }
 
-    fun getCalendarApp(context: Context): String? {
+    fun getCalendarApp(context: Context, appWidgetId: Int): String? {
         val installed = WidgetIntent
             .categoryApps(context, Intent.CATEGORY_APP_CALENDAR)
             .map { it.packageName }
-        val selected = prefs(context).getString(KEY_CALENDAR_APP, null)
+        val selected = prefs(context, appWidgetId).getString(KEY_CALENDAR_APP, null)
         val systemDefault = context.packageManager
             .resolveActivity(
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR),
@@ -260,67 +214,67 @@ object SettingsRepository {
             ?: installed.firstOrNull()
     }
 
-    fun setCalendarApp(context: Context, packageName: String) =
-        prefs(context).edit { putString(KEY_CALENDAR_APP, packageName) }
+    fun setCalendarApp(context: Context, appWidgetId: Int, packageName: String) =
+        prefs(context, appWidgetId).edit { putString(KEY_CALENDAR_APP, packageName) }
 
-    fun getWeatherApp(context: Context): WeatherApp =
-        WeatherApp.fromPrefs(prefs(context)).takeIf {
+    fun getWeatherApp(context: Context, appWidgetId: Int): WeatherApp =
+        WeatherApp.fromPrefs(prefs(context, appWidgetId)).takeIf {
             it == WeatherApp.PIMI || AppLookup.isAppInstalled(context, it.packageName)
         } ?: WeatherApp.PIMI
 
-    fun setWeatherApp(context: Context, pref: WeatherApp) =
-        pref.save(prefs(context))
+    fun setWeatherApp(context: Context, appWidgetId: Int, pref: WeatherApp) =
+        pref.save(prefs(context, appWidgetId))
 
-    fun getWidgetColorPref(context: Context): WidgetColorPref =
-        WidgetColorPref.fromPrefs(prefs(context))
+    fun getWidgetColorPref(context: Context, appWidgetId: Int): WidgetColorPref =
+        WidgetColorPref.fromPrefs(prefs(context, appWidgetId))
 
-    fun setWidgetColorPref(context: Context, pref: WidgetColorPref) =
-        pref.save(prefs(context))
+    fun setWidgetColorPref(context: Context, appWidgetId: Int, pref: WidgetColorPref) =
+        pref.save(prefs(context, appWidgetId))
 
-    private fun getTempUnitPref(context: Context) =
-        TempUnitPref.fromPrefs(prefs(context))
+    fun getTextColorPref(context: Context, appWidgetId: Int): TextColorPref =
+        TextColorPref.fromPrefs(prefs(context, appWidgetId))
 
-    fun setTempUnitPref(context: Context, pref: TempUnitPref) =
-        pref.save(prefs(context))
+    fun setTextColorPref(context: Context, appWidgetId: Int, pref: TextColorPref) =
+        pref.save(prefs(context, appWidgetId))
 
-    fun getTextColorPref(context: Context): TextColorPref =
-        TextColorPref.fromPrefs(prefs(context))
+    fun getWidgetIconStylePref(context: Context, appWidgetId: Int): WidgetIconStylePref =
+        WidgetIconStylePref.fromPrefs(prefs(context, appWidgetId))
 
-    fun setTextColorPref(context: Context, pref: TextColorPref) =
-        pref.save(prefs(context))
+    fun setWidgetIconStylePref(context: Context, appWidgetId: Int, pref: WidgetIconStylePref) =
+        pref.save(prefs(context, appWidgetId))
 
-    fun getWidgetIconStylePref(context: Context): WidgetIconStylePref =
-        WidgetIconStylePref.fromPrefs(prefs(context))
+    fun getWidgetIconColorPref(context: Context, appWidgetId: Int): WidgetIconColorPref =
+        WidgetIconColorPref.fromPrefs(prefs(context, appWidgetId))
 
-    fun setWidgetIconStylePref(context: Context, pref: WidgetIconStylePref) =
-        pref.save(prefs(context))
+    fun setWidgetIconColorPref(context: Context, appWidgetId: Int, pref: WidgetIconColorPref) =
+        pref.save(prefs(context, appWidgetId))
 
-    fun getWidgetIconColorPref(context: Context): WidgetIconColorPref =
-        WidgetIconColorPref.fromPrefs(prefs(context))
+    fun getWidgetStylePref(context: Context, appWidgetId: Int): WidgetStylePref =
+        WidgetStylePref.fromPrefs(prefs(context, appWidgetId))
 
-    fun setWidgetIconColorPref(context: Context, pref: WidgetIconColorPref) =
-        pref.save(prefs(context))
+    fun setWidgetStylePref(context: Context, appWidgetId: Int, pref: WidgetStylePref) =
+        pref.save(prefs(context, appWidgetId))
 
-    fun getWidgetStylePref(context: Context): WidgetStylePref =
-        WidgetStylePref.fromPrefs(prefs(context))
+    fun getWidgetThemePref(context: Context, appWidgetId: Int): WidgetThemePref =
+        WidgetThemePref.fromPrefs(prefs(context, appWidgetId))
 
-    fun setWidgetStylePref(context: Context, pref: WidgetStylePref) =
-        pref.save(prefs(context))
+    private fun getAuxDisplayPref(context: Context, appWidgetId: Int): AuxDisplayPref =
+        AuxDisplayPref.fromPrefs(prefs(context, appWidgetId))
 
-    fun getWidgetThemePref(context: Context): WidgetThemePref =
-        WidgetThemePref.fromPrefs(prefs(context))
+    fun setAuxDisplayPref(context: Context, appWidgetId: Int, pref: AuxDisplayPref) =
+        pref.save(prefs(context, appWidgetId))
 
-    private fun getAuxDisplayPref(context: Context): AuxDisplayPref =
-        AuxDisplayPref.fromPrefs(prefs(context))
+    fun isWeatherActive(context: Context): Boolean =
+        PimiWidget.widgetIds(context).any { isWeatherEnabled(context, it) }
 
-    fun setAuxDisplayPref(context: Context, pref: AuxDisplayPref) =
-        pref.save(prefs(context))
+    fun deactivateWeather(context: Context) =
+        PimiWidget.widgetIds(context).forEach { setWeatherEnabled(context, it, false) }
 
-    fun getLocationSourcePref(context: Context): LocationSourcePref =
-        LocationSourcePref.fromPrefs(prefs(context))
+    fun isBirthdayActive(context: Context): Boolean =
+        PimiWidget.widgetIds(context).any { isBirthdayEnabled(context, it) }
 
-    fun setLocationSourcePref(context: Context, pref: LocationSourcePref) =
-        pref.save(prefs(context))
+    fun deactivateBirthday(context: Context) =
+        PimiWidget.widgetIds(context).forEach { setBirthdayEnabled(context, it, false) }
 
     fun usesDeviceLocation(context: Context) =
         getLocationSourcePref(context) == LocationSourcePref.DEVICE
@@ -328,20 +282,38 @@ object SettingsRepository {
     fun usesFixedLocation(context: Context) =
         getLocationSourcePref(context) == LocationSourcePref.FIXED
 
+    fun getLocationSource(context: Context): LocationSource =
+        when (getLocationSourcePref(context)) {
+            LocationSourcePref.DEVICE -> LocationSource.DEVICE
+            LocationSourcePref.FIXED -> LocationSource.FIXED
+        }
+
+    fun getLocationSourcePref(context: Context): LocationSourcePref =
+        LocationSourcePref.fromPrefs(globalPrefs(context))
+
+    fun setLocationSourcePref(context: Context, pref: LocationSourcePref) =
+        pref.save(globalPrefs(context))
+
+    fun getTempUnitPref(context: Context): TempUnitPref =
+        TempUnitPref.fromPrefs(globalPrefs(context))
+
+    fun setTempUnitPref(context: Context, pref: TempUnitPref) =
+        pref.save(globalPrefs(context))
+
     private fun getRainUnitPref(context: Context): RainUnitPref =
-        RainUnitPref.fromPrefs(prefs(context))
+        RainUnitPref.fromPrefs(globalPrefs(context))
 
     private fun getSnowUnitPref(context: Context): SnowUnitPref =
-        SnowUnitPref.fromPrefs(prefs(context))
+        SnowUnitPref.fromPrefs(globalPrefs(context))
 
     private fun getPressureUnitPref(context: Context): PressureUnitPref =
-        PressureUnitPref.fromPrefs(prefs(context))
+        PressureUnitPref.fromPrefs(globalPrefs(context))
 
     private fun getWindUnitPref(context: Context): WindUnitPref =
-        WindUnitPref.fromPrefs(prefs(context))
+        WindUnitPref.fromPrefs(globalPrefs(context))
 
     private fun getAppIconStylePref(context: Context): AppIconStylePref =
-        AppIconStylePref.fromPrefs(prefs(context))
+        AppIconStylePref.fromPrefs(globalPrefs(context))
 
     private fun textColorForWallpaper(context: Context): TextColor {
         val needsLightText = WallpaperManager
@@ -437,5 +409,48 @@ object SettingsRepository {
         return mode == Configuration.UI_MODE_NIGHT_YES
     }
 
-    private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+    private fun globalPrefs(context: Context) =
+        PreferenceManager.getDefaultSharedPreferences(context)
+
+    private fun prefs(context: Context, appWidgetId: Int) =
+        context.getSharedPreferences(widgetPrefsName(appWidgetId), Context.MODE_PRIVATE)
+
+    fun migrateSettings(context: Context) {
+        val migratedKeys = setOf(
+            KEY_WEATHER_SWITCH,
+            KEY_BIRTHDAY_SWITCH,
+            KEY_ALARM_SWITCH,
+            KEY_DAILY_FORECAST,
+            KEY_WEATHER_WARNING,
+            KEY_PERMANENT_ALARM,
+            KEY_SHOW_TEMP_UNIT,
+            KEY_WIDGET_TRANSPARENCY,
+            KEY_CALENDAR_APP,
+            KEY_WIDGET_COLOR_LIST,
+            KEY_TEXT_COLOR_LIST,
+            KEY_ICON_STYLE_LIST,
+            KEY_ICON_COLOR_LIST,
+            KEY_WIDGET_STYLE_LIST,
+            KEY_WIDGET_THEME_LIST,
+            KEY_AUX_DISPLAY_LIST
+        )
+        val global = globalPrefs(context)
+        val widgetEntries = global.all.filterKeys { it in migratedKeys }
+
+        PimiWidget.widgetIds(context).forEach { appWidgetId ->
+            prefs(context, appWidgetId).edit {
+                widgetEntries.forEach { (key, value) ->
+                    when (value) {
+                        is Boolean -> putBoolean(key, value)
+                        is Int -> putInt(key, value)
+                        is Long -> putLong(key, value)
+                        is Float -> putFloat(key, value)
+                        is String -> putString(key, value)
+                        is Set<*> -> putStringSet(key, value.filterIsInstance<String>().toSet())
+                    }
+                }
+            }
+        }
+        global.edit { widgetEntries.keys.forEach { remove(it) } }
+    }
 }

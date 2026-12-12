@@ -8,13 +8,6 @@
         app:iconSpaceReserved="false">
 
         <CheckBoxPreference
-            android:key="location_fallback"
-            android:title="@string/config_location_fallback"
-            android:summary="@string/config_location_fallback_summary"
-            android:defaultValue="true"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
             android:key="show_temp_unit"
             android:title="@string/config_show_temp_unit"
             android:summary="@string/config_show_temp_unit_descr"

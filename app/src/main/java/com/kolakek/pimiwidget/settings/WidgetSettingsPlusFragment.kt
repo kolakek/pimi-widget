@@ -22,11 +22,15 @@ import androidx.preference.ListPreference
 import com.kolakek.pimiwidget.R
 import com.kolakek.pimiwidget.data.AuxDisplayPref
 import com.kolakek.pimiwidget.data.KEY_AUX_DISPLAY_LIST
+import com.kolakek.pimiwidget.data.SettingsRepository
 
 class WidgetSettingsPlusFragment : CardPreferenceFragment() {
     override val titleRes = R.string.config_section_settings_plus
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        preferenceManager.sharedPreferencesName = SettingsRepository.widgetPrefsName(
+            requireActivity().appWidgetId
+        )
         setPreferencesFromResource(R.xml.pimi_widget_prefs_plus, rootKey)
 
         val auxDisplayList: ListPreference? = findPreference(KEY_AUX_DISPLAY_LIST)

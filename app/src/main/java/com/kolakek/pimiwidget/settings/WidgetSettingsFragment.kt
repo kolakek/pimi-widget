@@ -56,6 +56,9 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
     private val weatherHandler = WeatherSwitchHandler(this)
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        preferenceManager.sharedPreferencesName = SettingsRepository.widgetPrefsName(
+            requireActivity().appWidgetId
+        )
         setPreferencesFromResource(R.xml.pimi_widget_prefs, rootKey)
 
         val context = requireContext()
@@ -70,7 +73,7 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
 
         var debugCount = 0
 
-        if (SettingsRepository.isBirthdayEnabled(context) &&
+        if (SettingsRepository.isBirthdayEnabled(context, appWidgetId) &&
             requireContext().isPermissionDenied(READ_CONTACTS)
         ) {
             disableBirthday()
@@ -80,10 +83,10 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
             true
         }
         iconStyleField?.summaryProvider = Preference.SummaryProvider<Preference> {
-            getString(SettingsRepository.getWidgetIconStylePref(context).labelRes)
+            getString(SettingsRepository.getWidgetIconStylePref(context, appWidgetId).labelRes)
         }
         widgetStyleField?.summaryProvider = Preference.SummaryProvider<Preference> {
-            getString(SettingsRepository.getWidgetStylePref(context).labelRes)
+            getString(SettingsRepository.getWidgetStylePref(context, appWidgetId).labelRes)
         }
         iconStyleField?.setOnPreferenceClickListener {
             openSubScreen(WidgetSettingsIconFragment())
@@ -144,14 +147,14 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        weatherHandler.refreshSwitch()
+        weatherHandler.refreshSwitch(appWidgetId)
     }
 
     override fun onResume() {
         super.onResume()
         updateWeatherSummary()
         updateCalendarAppSummary()
-        weatherHandler.refreshSwitch()
+        weatherHandler.refreshSwitch(appWidgetId)
     }
 
     private fun updateWeatherSummary() {
@@ -202,9 +205,11 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
     }
 
     private fun disableBirthday() {
+        val context = requireContext()
         lifecycleScope.launch {
-            DataRepository.deleteBirthdayData(requireContext())
+            DataRepository.deleteBirthdayData(context)
         }
+        SettingsRepository.deactivateBirthday(context)
         findPreference<SwitchPreferenceCompat>(KEY_BIRTHDAY_SWITCH)?.isChecked = false
     }
 
@@ -317,9 +322,9 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
         requireActivity().showAppPickerSheet(
             R.string.config_calendar_app,
             choices,
-            SettingsRepository.getCalendarApp(context)
+            SettingsRepository.getCalendarApp(context, appWidgetId)
         ) { packageName ->
-            SettingsRepository.setCalendarApp(context, packageName)
+            SettingsRepository.setCalendarApp(context, appWidgetId, packageName)
             updateCalendarAppSummary()
         }
     }
@@ -327,7 +332,7 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
     private fun updateCalendarAppSummary() {
         val context = requireContext()
         val preference = findPreference<Preference>(KEY_FIELD_CALENDAR_APP) ?: return
-        val packageName = SettingsRepository.getCalendarApp(context)
+        val packageName = SettingsRepository.getCalendarApp(context, appWidgetId)
         val app = WidgetIntent.categoryApps(context, Intent.CATEGORY_APP_CALENDAR)
             .firstOrNull { it.packageName == packageName }
 
