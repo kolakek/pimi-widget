@@ -35,9 +35,9 @@ class WidgetSettingsIconFragment : CardPreferenceFragment() {
 
         val context = requireContext()
 
-        val previewPreference: IconPreviewPreference? = findPreference(KEY_PREVIEW_ICON)
-        val styleCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_ICON_STYLE)
-        val colorCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_ICON_COLOR)
+        val previewPreference = findPreference<IconPreviewPreference>(KEY_PREVIEW_ICON)
+        val styleCategory = findPreference<PreferenceCategory>(KEY_CATEGORY_ICON_STYLE)
+        val colorCategory = findPreference<PreferenceCategory>(KEY_CATEGORY_ICON_COLOR)
 
         previewPreference?.appWidgetId = appWidgetId
         styleCategory?.addRadioGroup(

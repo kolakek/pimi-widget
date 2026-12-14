@@ -40,13 +40,12 @@ class WidgetSettingsStyleFragment : CardPreferenceFragment() {
 
         val context = requireContext()
 
-        val previewPreference: WidgetPreviewPreference? = findPreference(KEY_PREVIEW_WIDGET)
-        val styleCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_WIDGET_STYLE)
-        val textColorCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_TEXT_COLOR)
-        val widgetColorCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_WIDGET_COLOR)
-        val widgetThemeList: ListPreference? = findPreference(KEY_WIDGET_THEME_LIST)
-
-        val transparencySlider: SliderPreference? = findPreference(KEY_WIDGET_TRANSPARENCY)
+        val previewPreference = findPreference<WidgetPreviewPreference>(KEY_PREVIEW_WIDGET)
+        val styleCategory = findPreference<PreferenceCategory>(KEY_CATEGORY_WIDGET_STYLE)
+        val textColorCategory = findPreference<PreferenceCategory>(KEY_CATEGORY_TEXT_COLOR)
+        val widgetColorCategory = findPreference<PreferenceCategory>(KEY_CATEGORY_WIDGET_COLOR)
+        val widgetThemeList = findPreference<ListPreference>(KEY_WIDGET_THEME_LIST)
+        val transparencySlider = findPreference<SliderPreference>(KEY_WIDGET_TRANSPARENCY)
 
         previewPreference?.appWidgetId = appWidgetId
         styleCategory?.addRadioGroup(

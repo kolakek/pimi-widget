@@ -62,14 +62,14 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
         setPreferencesFromResource(R.xml.pimi_widget_prefs, rootKey)
 
         val context = requireContext()
-        val weatherSwitch: TwoStatePreference? = findPreference(KEY_WEATHER_SWITCH)
-        val birthdaySwitch: SwitchPreferenceCompat? = findPreference(KEY_BIRTHDAY_SWITCH)
-        val alarmSwitch: SwitchPreferenceCompat? = findPreference(KEY_ALARM_SWITCH)
-        val versionField: LongPressPreference? = findPreference(KEY_FIELD_VERSION)
-        val sourceCodeField: Preference? = findPreference(KEY_FIELD_SOURCE_CODE)
-        val widgetStyleField: Preference? = findPreference(KEY_FIELD_WIDGET_STYLE)
-        val iconStyleField: Preference? = findPreference(KEY_FIELD_ICON_STYLE)
-        val calendarAppField: Preference? = findPreference(KEY_FIELD_CALENDAR_APP)
+        val weatherSwitch = findPreference<TwoStatePreference>(KEY_WEATHER_SWITCH)
+        val birthdaySwitch = findPreference<SwitchPreferenceCompat>(KEY_BIRTHDAY_SWITCH)
+        val alarmSwitch = findPreference<SwitchPreferenceCompat>(KEY_ALARM_SWITCH)
+        val versionField = findPreference<LongPressPreference>(KEY_FIELD_VERSION)
+        val sourceCodeField = findPreference<Preference>(KEY_FIELD_SOURCE_CODE)
+        val widgetStyleField = findPreference<Preference>(KEY_FIELD_WIDGET_STYLE)
+        val iconStyleField = findPreference<Preference>(KEY_FIELD_ICON_STYLE)
+        val calendarAppField = findPreference<Preference>(KEY_FIELD_CALENDAR_APP)
 
         var debugCount = 0
 

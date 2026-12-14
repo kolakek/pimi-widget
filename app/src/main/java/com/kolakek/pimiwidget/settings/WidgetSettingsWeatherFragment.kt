@@ -115,9 +115,9 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
             .filter { it == WeatherApp.PIMI || AppLookup.isAppInstalled(context, it.packageName) }
             .map {
                 val icon =
-                    if (it == WeatherApp.PIMI) context.applicationInfo.loadIcon(packageManager) else packageManager.getApplicationIcon(
-                        it.packageName
-                    )
+                    if (it == WeatherApp.PIMI) {
+                        context.applicationInfo.loadIcon(packageManager)
+                    } else packageManager.getApplicationIcon(it.packageName)
                 AppOption(it.key, getString(it.labelRes), icon)
             }
 

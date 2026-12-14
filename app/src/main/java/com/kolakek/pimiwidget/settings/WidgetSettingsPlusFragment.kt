@@ -33,7 +33,7 @@ class WidgetSettingsPlusFragment : CardPreferenceFragment() {
         )
         setPreferencesFromResource(R.xml.pimi_widget_prefs_plus, rootKey)
 
-        val auxDisplayList: ListPreference? = findPreference(KEY_AUX_DISPLAY_LIST)
+        val auxDisplayList = findPreference<ListPreference>(KEY_AUX_DISPLAY_LIST)
 
         auxDisplayList?.setOptions(
             options = AuxDisplayPref.entries,

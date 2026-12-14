@@ -17,11 +17,16 @@
 
 package com.kolakek.pimiwidget.settings
 
+import android.appwidget.AppWidgetManager
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceCategory
 import com.kolakek.pimiwidget.R
+import com.kolakek.pimiwidget.data.DataRepository
 import com.kolakek.pimiwidget.data.SettingsRepository
 import com.kolakek.pimiwidget.data.TempUnitPref
+import com.kolakek.pimiwidget.widget.WidgetUpdater
+import kotlinx.coroutines.launch
 
 class WidgetSettingsTempFragment : CardPreferenceFragment() {
     override val titleRes = R.string.config_temp_unit
@@ -31,7 +36,7 @@ class WidgetSettingsTempFragment : CardPreferenceFragment() {
 
         val context = requireContext()
 
-        val tempCategory: PreferenceCategory? = findPreference(KEY_CATEGORY_TEMP_UNIT)
+        val tempCategory = findPreference<PreferenceCategory>(KEY_CATEGORY_TEMP_UNIT)
 
         tempCategory?.addRadioGroup(
             options = TempUnitPref.entries,
@@ -40,6 +45,15 @@ class WidgetSettingsTempFragment : CardPreferenceFragment() {
             labelOf = { it.labelRes }
         ) { tempUnit ->
             SettingsRepository.setTempUnitPref(context, tempUnit)
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+                val appContext = context.applicationContext
+                lifecycleScope.launch {
+                    WidgetUpdater.refreshWeather(
+                        appContext,
+                        DataRepository.loadWeatherData(appContext)
+                    )
+                }
+            }
         }
     }
 }
