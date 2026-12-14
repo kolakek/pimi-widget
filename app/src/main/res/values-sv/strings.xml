@@ -92,7 +92,7 @@
     <string name="config_weather_summary_device">Visa vädret för din plats</string>
     <string name="config_weather_summary_fixed">Visa vädret för en fast plats</string>
     <string name="config_weather_summary_place">Visa vädret för %1$s</string>
-    <string name="config_location_search_footer">Den valda platsen gäller både widgeten och väderappen.</string>
+    <string name="config_location_search_footer">Den valda platsen gäller både alla widgetar och väderappen.</string>
     <string name="config_geocoding_attr_open_meteo">Platssökning från Open-Meteo.com</string>
     <string name="config_perm_settings_title">Behörighet inte beviljad</string>
     <string name="config_loc_perm_settings_message">Om du vill visa vädret för ditt nuvarande område ändrar du platsbehörigheten till ”%1$s” i appinställningarna.</string>

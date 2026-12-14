@@ -92,7 +92,7 @@
     <string name="config_weather_summary_device">Wetter für deinen Standort anzeigen</string>
     <string name="config_weather_summary_fixed">Wetter für einen festen Standort anzeigen</string>
     <string name="config_weather_summary_place">Wetter für %1$s anzeigen</string>
-    <string name="config_location_search_footer">Der ausgewählte Standort gilt für das Widget und die Wetter-App.</string>
+    <string name="config_location_search_footer">Der ausgewählte Standort gilt für alle Widgets und die Wetter-App.</string>
     <string name="config_geocoding_attr_open_meteo">Ortssuche von Open-Meteo.com</string>
     <string name="config_perm_settings_title">Berechtigung nicht erteilt</string>
     <string name="config_loc_perm_settings_message">Um das Wetter für deine aktuelle Umgebung anzuzeigen, ändere die Standortberechtigung in den App-Einstellungen auf „%1$s“.</string>

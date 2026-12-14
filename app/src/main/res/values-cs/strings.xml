@@ -92,7 +92,7 @@
     <string name="config_weather_summary_device">Zobrazovat počasí pro tvou polohu</string>
     <string name="config_weather_summary_fixed">Zobrazovat počasí pro pevnou polohu</string>
     <string name="config_weather_summary_place">Zobrazovat počasí pro místo %1$s</string>
-    <string name="config_location_search_footer">Vybraná poloha platí pro widget i aplikaci počasí.</string>
+    <string name="config_location_search_footer">Vybraná poloha platí pro všechny widgety i aplikaci počasí.</string>
     <string name="config_geocoding_attr_open_meteo">Vyhledávání míst zajišťuje Open-Meteo.com</string>
     <string name="config_perm_settings_title">Oprávnění nebylo uděleno</string>
     <string name="config_loc_perm_settings_message">Chceš-li zobrazit počasí pro svou aktuální oblast, změň v nastavení aplikace oprávnění k poloze na „%1$s“.</string>

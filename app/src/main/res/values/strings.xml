@@ -84,7 +84,7 @@
     <string name="config_weather_summary_device">Show weather for your location</string>
     <string name="config_weather_summary_fixed">Show weather for a fixed location</string>
     <string name="config_weather_summary_place">Show weather for %1$s</string>
-    <string name="config_location_search_footer">The selected location applies to both the widget and the weather app.</string>
+    <string name="config_location_search_footer">The selected location applies to all widgets and the weather app.</string>
     <string name="config_geocoding_attr_open_meteo">Location search by Open-Meteo.com</string>
     <string name="config_perm_settings_title">Permission not granted</string>
     <string name="config_loc_perm_settings_message">To show the weather for your current area, update the location permission to “%1$s” in the app settings.</string>

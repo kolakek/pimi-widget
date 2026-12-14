@@ -92,7 +92,7 @@
     <string name="config_weather_summary_device">Tampilkan cuaca untuk lokasimu</string>
     <string name="config_weather_summary_fixed">Tampilkan cuaca untuk lokasi tetap</string>
     <string name="config_weather_summary_place">Tampilkan cuaca untuk %1$s</string>
-    <string name="config_location_search_footer">Lokasi yang dipilih berlaku untuk widget dan aplikasi cuaca.</string>
+    <string name="config_location_search_footer">Lokasi yang dipilih berlaku untuk semua widget dan aplikasi cuaca.</string>
     <string name="config_geocoding_attr_open_meteo">Pencarian tempat oleh Open-Meteo.com</string>
     <string name="config_perm_settings_title">Izin tidak diberikan</string>
     <string name="config_loc_perm_settings_message">Untuk menampilkan cuaca di areamu saat ini, ubah izin lokasi menjadi “%1$s” di setelan aplikasi.</string>

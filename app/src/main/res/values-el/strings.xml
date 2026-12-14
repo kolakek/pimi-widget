@@ -92,7 +92,7 @@
     <string name="config_weather_summary_device">Εμφάνιση καιρού για την τοποθεσία σου</string>
     <string name="config_weather_summary_fixed">Εμφάνιση καιρού για σταθερή τοποθεσία</string>
     <string name="config_weather_summary_place">Εμφάνιση καιρού για: %1$s</string>
-    <string name="config_location_search_footer">Η επιλεγμένη τοποθεσία ισχύει τόσο για το widget όσο και για την εφαρμογή καιρού.</string>
+    <string name="config_location_search_footer">Η επιλεγμένη τοποθεσία ισχύει τόσο για όλα τα widget όσο και για την εφαρμογή καιρού.</string>
     <string name="config_geocoding_attr_open_meteo">Αναζήτηση τοποθεσιών από το Open-Meteo.com</string>
     <string name="config_perm_settings_title">Δεν δόθηκε άδεια</string>
     <string name="config_loc_perm_settings_message">Για να εμφανίζεται ο καιρός για την τρέχουσα περιοχή σου, άλλαξε την άδεια τοποθεσίας σε «%1$s» στις ρυθμίσεις της εφαρμογής.</string>
