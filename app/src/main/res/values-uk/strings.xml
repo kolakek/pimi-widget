@@ -93,6 +93,7 @@
     <string name="config_weather_summary_fixed">Показувати погоду для фіксованого місцезнаходження</string>
     <string name="config_weather_summary_place">Показувати погоду: %1$s</string>
     <string name="config_location_search_footer">Вибране місцезнаходження застосовується і до всіх віджетів, і до застосунку погоди.</string>
+    <string name="config_temp_unit_footer">Вибрана одиниця температури застосовується і до всіх віджетів, і до застосунку погоди.</string>
     <string name="config_geocoding_attr_open_meteo">Пошук місць від Open-Meteo.com</string>
     <string name="config_perm_settings_title">Дозвіл не надано</string>
     <string name="config_loc_perm_settings_message">Щоб показувати погоду для твоєї поточної місцевості, зміни в налаштуваннях застосунку дозвіл на доступ до місцезнаходження на «%1$s».</string>

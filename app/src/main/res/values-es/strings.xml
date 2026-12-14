@@ -93,6 +93,7 @@
     <string name="config_weather_summary_fixed">Mostrar el tiempo de una ubicación fija</string>
     <string name="config_weather_summary_place">Mostrar el tiempo de %1$s</string>
     <string name="config_location_search_footer">La ubicación seleccionada se aplica tanto a todos los widgets como a la aplicación del tiempo.</string>
+    <string name="config_temp_unit_footer">La unidad de temperatura seleccionada se aplica tanto a todos los widgets como a la aplicación del tiempo.</string>
     <string name="config_geocoding_attr_open_meteo">Búsqueda de lugares de Open-Meteo.com</string>
     <string name="config_perm_settings_title">Permiso no concedido</string>
     <string name="config_loc_perm_settings_message">Para mostrar el tiempo de tu zona actual, cambia el permiso de ubicación a «%1$s» en los ajustes de la aplicación.</string>

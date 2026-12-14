@@ -10,4 +10,7 @@
 
     </PreferenceCategory>
 
+    <com.kolakek.pimiwidget.settings.InfoPreference
+        android:summary="@string/config_temp_unit_footer" />
+
 </androidx.preference.PreferenceScreen>
