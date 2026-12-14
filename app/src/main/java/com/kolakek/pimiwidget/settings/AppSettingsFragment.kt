@@ -23,18 +23,18 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.preference.ListPreference
+import androidx.preference.Preference
 import com.kolakek.pimiwidget.R
 import com.kolakek.pimiwidget.data.AppIconStylePref
 import com.kolakek.pimiwidget.data.KEY_APP_ICON_STYLE_LIST
 import com.kolakek.pimiwidget.data.KEY_PRESSURE_UNIT_LIST
 import com.kolakek.pimiwidget.data.KEY_RAIN_UNIT_LIST
 import com.kolakek.pimiwidget.data.KEY_SNOW_UNIT_LIST
-import com.kolakek.pimiwidget.data.KEY_TEMP_UNIT_LIST
 import com.kolakek.pimiwidget.data.KEY_WIND_UNIT_LIST
 import com.kolakek.pimiwidget.data.PressureUnitPref
 import com.kolakek.pimiwidget.data.RainUnitPref
+import com.kolakek.pimiwidget.data.SettingsRepository
 import com.kolakek.pimiwidget.data.SnowUnitPref
-import com.kolakek.pimiwidget.data.TempUnitPref
 import com.kolakek.pimiwidget.data.WindUnitPref
 
 class AppSettingsFragment : CardPreferenceFragment() {
@@ -44,18 +44,16 @@ class AppSettingsFragment : CardPreferenceFragment() {
         setPreferencesFromResource(R.xml.pimi_app_prefs, rootKey)
 
         val iconStyleList: ListPreference? = findPreference(KEY_APP_ICON_STYLE_LIST)
-        val tempUnitList: ListPreference? = findPreference(KEY_TEMP_UNIT_LIST)
         val rainUnitList: ListPreference? = findPreference(KEY_RAIN_UNIT_LIST)
         val snowUnitList: ListPreference? = findPreference(KEY_SNOW_UNIT_LIST)
         val windUnitList: ListPreference? = findPreference(KEY_WIND_UNIT_LIST)
         val pressureUnitList: ListPreference? = findPreference(KEY_PRESSURE_UNIT_LIST)
+        val tempUnitField = findPreference<Preference>(KEY_FIELD_TEMP_UNIT)
 
-        tempUnitList?.setOptions(
-            options = TempUnitPref.entries,
-            default = TempUnitPref.DEFAULT,
-            keyOf = { it.key },
-            labelOf = { it.labelRes }
-        )
+        tempUnitField?.setOnPreferenceClickListener {
+            openSubScreen(WidgetSettingsTempFragment())
+            true
+        }
         rainUnitList?.setOptions(
             options = RainUnitPref.entries,
             default = RainUnitPref.DEFAULT,
@@ -86,6 +84,7 @@ class AppSettingsFragment : CardPreferenceFragment() {
             keyOf = { it.key },
             labelOf = { it.labelRes }
         )
+        updateWeatherTempUnitSummary()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -98,5 +97,11 @@ class AppSettingsFragment : CardPreferenceFragment() {
             listView.updatePadding(bottom = bottomInset)
             insets
         }
+    }
+
+    private fun updateWeatherTempUnitSummary() {
+        findPreference<Preference>(KEY_FIELD_TEMP_UNIT)?.summary = getString(
+            SettingsRepository.getTempUnitPref(requireContext()).labelRes
+        )
     }
 }

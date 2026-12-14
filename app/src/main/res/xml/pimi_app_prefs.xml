@@ -8,11 +8,10 @@
         app:allowDividerAbove="false"
         app:allowDividerBelow="false">
 
-        <ListPreference
-            android:key="temp_list"
+        <Preference
+            android:key="field_temp_unit"
             android:title="@string/config_temp"
-            app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true" />
+            app:iconSpaceReserved="false" />
 
         <ListPreference
             android:key="rain_unit_list"
