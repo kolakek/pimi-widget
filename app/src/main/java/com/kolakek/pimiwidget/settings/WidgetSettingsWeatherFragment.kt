@@ -124,13 +124,12 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
         requireActivity().showAppPickerSheet(
             R.string.config_weather_app,
             choices,
-            SettingsRepository.getWeatherApp(context, appWidgetId).key,
+            SettingsRepository.getWeatherApp(context).key,
             R.string.config_weather_app_request,
             ISSUE_TRACKER_URL
         ) { key ->
             SettingsRepository.setWeatherApp(
                 context,
-                appWidgetId,
                 WeatherApp.entries.first { it.key == key }
             )
             updateWeatherAppSummary()
@@ -141,7 +140,7 @@ class WidgetSettingsWeatherFragment : CardPreferenceFragment() {
         findPreference<Preference>(KEY_WEATHER_APP_LIST)?.summary = getString(
             R.string.config_weather_app_summary,
             getString(
-                SettingsRepository.getWeatherApp(requireContext(), appWidgetId).labelRes
+                SettingsRepository.getWeatherApp(requireContext()).labelRes
             )
         )
     }

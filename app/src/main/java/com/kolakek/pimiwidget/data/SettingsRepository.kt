@@ -70,7 +70,6 @@ object SettingsRepository {
         val widgetStylePref = getWidgetStylePref(context, appWidgetId)
         val widgetThemePref = getWidgetThemePref(context, appWidgetId)
         val auxDisplayPref = getAuxDisplayPref(context, appWidgetId)
-        val weatherApp = getWeatherApp(context, appWidgetId)
         val tempUnitPref = getTempUnitPref(context)
 
         val widgetColor = when (widgetColorPref) {
@@ -141,15 +140,15 @@ object SettingsRepository {
             showPermanentAlarm = isPermanentAlarmIconEnabled(context, appWidgetId),
             showTempUnit = isTempUnitDisplayEnabled(context, appWidgetId),
             backgroundAlpha = getWidgetAlpha(context, appWidgetId),
-            calendarApp = getCalendarApp(context, appWidgetId),
+            calendarApp = getCalendarApp(context),
+            weatherApp = getWeatherApp(context),
             tempUnit = tempUnitFromPref(tempUnitPref),
             iconStyle = iconStyle,
             widgetStyle = widgetStyle,
             iconColor = iconColor,
             textColor = textColor,
             widgetColor = widgetColor,
-            auxDisplay = auxDisplay,
-            weatherApp = weatherApp
+            auxDisplay = auxDisplay
         )
     }
 
@@ -197,33 +196,6 @@ object SettingsRepository {
         val transparency = prefs(context, appWidgetId).getInt(KEY_WIDGET_TRANSPARENCY, 0)
         return (100 - transparency) * 255 / 100
     }
-
-    fun getCalendarApp(context: Context, appWidgetId: Int): String? {
-        val installed = WidgetIntent
-            .categoryApps(context, Intent.CATEGORY_APP_CALENDAR)
-            .map { it.packageName }
-        val selected = prefs(context, appWidgetId).getString(KEY_CALENDAR_APP, null)
-        val systemDefault = context.packageManager
-            .resolveActivity(
-                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR),
-                PackageManager.MATCH_DEFAULT_ONLY
-            )
-            ?.activityInfo?.packageName
-        return selected?.takeIf { it in installed }
-            ?: systemDefault?.takeIf { it in installed }
-            ?: installed.firstOrNull()
-    }
-
-    fun setCalendarApp(context: Context, appWidgetId: Int, packageName: String) =
-        prefs(context, appWidgetId).edit { putString(KEY_CALENDAR_APP, packageName) }
-
-    fun getWeatherApp(context: Context, appWidgetId: Int): WeatherApp =
-        WeatherApp.fromPrefs(prefs(context, appWidgetId)).takeIf {
-            it == WeatherApp.PIMI || AppLookup.isAppInstalled(context, it.packageName)
-        } ?: WeatherApp.PIMI
-
-    fun setWeatherApp(context: Context, appWidgetId: Int, pref: WeatherApp) =
-        pref.save(prefs(context, appWidgetId))
 
     fun getWidgetColorPref(context: Context, appWidgetId: Int): WidgetColorPref =
         WidgetColorPref.fromPrefs(prefs(context, appWidgetId))
@@ -293,6 +265,33 @@ object SettingsRepository {
 
     fun setLocationSourcePref(context: Context, pref: LocationSourcePref) =
         pref.save(globalPrefs(context))
+
+    fun getWeatherApp(context: Context): WeatherApp =
+        WeatherApp.fromPrefs(globalPrefs(context)).takeIf {
+            it == WeatherApp.PIMI || AppLookup.isAppInstalled(context, it.packageName)
+        } ?: WeatherApp.PIMI
+
+    fun setWeatherApp(context: Context, pref: WeatherApp) =
+        pref.save(globalPrefs(context))
+
+    fun getCalendarApp(context: Context): String? {
+        val installed = WidgetIntent
+            .categoryApps(context, Intent.CATEGORY_APP_CALENDAR)
+            .map { it.packageName }
+        val selected = globalPrefs(context).getString(KEY_CALENDAR_APP, null)
+        val systemDefault = context.packageManager
+            .resolveActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR),
+                PackageManager.MATCH_DEFAULT_ONLY
+            )
+            ?.activityInfo?.packageName
+        return selected?.takeIf { it in installed }
+            ?: systemDefault?.takeIf { it in installed }
+            ?: installed.firstOrNull()
+    }
+
+    fun setCalendarApp(context: Context, packageName: String) =
+        globalPrefs(context).edit { putString(KEY_CALENDAR_APP, packageName) }
 
     fun getTempUnitPref(context: Context): TempUnitPref =
         TempUnitPref.fromPrefs(globalPrefs(context))
@@ -425,7 +424,6 @@ object SettingsRepository {
             KEY_PERMANENT_ALARM,
             KEY_SHOW_TEMP_UNIT,
             KEY_WIDGET_TRANSPARENCY,
-            KEY_CALENDAR_APP,
             KEY_WIDGET_COLOR_LIST,
             KEY_TEXT_COLOR_LIST,
             KEY_ICON_STYLE_LIST,

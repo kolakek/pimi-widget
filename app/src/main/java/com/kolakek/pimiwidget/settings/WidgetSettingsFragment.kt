@@ -322,9 +322,9 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
         requireActivity().showAppPickerSheet(
             R.string.config_calendar_app,
             choices,
-            SettingsRepository.getCalendarApp(context, appWidgetId)
+            SettingsRepository.getCalendarApp(context)
         ) { packageName ->
-            SettingsRepository.setCalendarApp(context, appWidgetId, packageName)
+            SettingsRepository.setCalendarApp(context, packageName)
             updateCalendarAppSummary()
         }
     }
@@ -332,7 +332,7 @@ class WidgetSettingsFragment : CardPreferenceFragment() {
     private fun updateCalendarAppSummary() {
         val context = requireContext()
         val preference = findPreference<Preference>(KEY_FIELD_CALENDAR_APP) ?: return
-        val packageName = SettingsRepository.getCalendarApp(context, appWidgetId)
+        val packageName = SettingsRepository.getCalendarApp(context)
         val app = WidgetIntent.categoryApps(context, Intent.CATEGORY_APP_CALENDAR)
             .firstOrNull { it.packageName == packageName }
 
