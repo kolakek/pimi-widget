@@ -434,8 +434,9 @@ object SettingsRepository {
         )
         val global = globalPrefs(context)
         val widgetEntries = global.all.filterKeys { it in migratedKeys }
+        val widgetIds = PimiWidget.widgetIds(context)
 
-        PimiWidget.widgetIds(context).forEach { appWidgetId ->
+        widgetIds.forEach { appWidgetId ->
             prefs(context, appWidgetId).edit {
                 widgetEntries.forEach { (key, value) ->
                     when (value) {
@@ -448,7 +449,11 @@ object SettingsRepository {
                     }
                 }
             }
+            setWidgetConfigured(context, appWidgetId, true)
         }
-        global.edit { widgetEntries.keys.forEach { remove(it) } }
+        global.edit {
+            widgetEntries.keys.forEach { remove(it) }
+            widgetIds.forEach { remove("${KEY_WIDGET_CONFIGURED}_$it") }
+        }
     }
 }
