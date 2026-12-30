@@ -73,6 +73,7 @@ class WeatherSwitchHandler(private val fragment: PreferenceFragmentCompat) {
     private fun disableWeather() {
         weatherSwitch?.isChecked = false
         val context = context
+        if (SettingsRepository.isWeatherActive(context)) return
         fragment.lifecycleScope.launch {
             DataRepository.deleteWeatherData(context)
             if (SettingsRepository.usesDeviceLocation(context))
