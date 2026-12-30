@@ -1,0 +1,5 @@
+* Each widget now has its own settings
+* Better TalkBack support for weather warnings
+* Translation improvements
+* Code refactoring and bug fixes
+* Updated dependencies
