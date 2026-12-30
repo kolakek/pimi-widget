@@ -36,9 +36,9 @@ fun <T> PreferenceCategory.addRadioGroup(
         }.also { addPreference(it) }
     }
 
-    radios.forEach { (option, radio) ->
+    radios.forEach { [option, radio] ->
         radio.setOnPreferenceChangeListener { _, _ ->
-            radios.forEach { (o, r) -> r.isChecked = o == option }
+            radios.forEach { [o, r] -> r.isChecked = o == option }
             onSelected(option)
             false
         }
