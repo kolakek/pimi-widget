@@ -45,7 +45,6 @@ import com.kolakek.pimiwidget.location.LocationData
 import com.kolakek.pimiwidget.location.LocationService
 import com.kolakek.pimiwidget.settings.GEOCODING_URL
 import com.kolakek.pimiwidget.settings.LocationPermissionRequester
-import com.kolakek.pimiwidget.settings.appWidgetId
 import com.kolakek.pimiwidget.settings.openUrl
 import com.kolakek.pimiwidget.worker.UpdateAction
 import com.kolakek.pimiwidget.worker.WorkManagerHelper
@@ -263,10 +262,10 @@ class LocationSearchActivity : AppCompatActivity() {
         SettingsRepository.setLocationSourcePref(context, source)
         DataRepository.deleteWeatherData(context)
 
-        if (!SettingsRepository.isWeatherEnabled(context, appWidgetId)) return
+        if (!SettingsRepository.isWeatherActive(context)) return
 
         if (LocationService.isPermissionMissing(context)) {
-            SettingsRepository.setWeatherEnabled(context, appWidgetId, false)
+            SettingsRepository.deactivateWeather(context)
         } else {
             WorkManagerHelper.enqueueOneTimeWork(
                 context,
