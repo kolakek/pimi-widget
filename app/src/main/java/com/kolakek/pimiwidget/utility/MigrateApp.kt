@@ -28,6 +28,7 @@ import com.kolakek.pimiwidget.data.TempUnitPref
 import com.kolakek.pimiwidget.data.TextColorPref
 import com.kolakek.pimiwidget.data.WidgetStylePref
 import com.kolakek.pimiwidget.widget.PimiWidget
+import com.kolakek.pimiwidget.widget.WidgetUpdater
 import com.kolakek.pimiwidget.worker.UpdateAction
 import com.kolakek.pimiwidget.worker.WorkManagerHelper
 
@@ -69,9 +70,11 @@ object MigrateApp {
         }
         DataRepository.storeVersionCode(context)
 
+        WidgetUpdater.updateWidgets(context)
+
         WorkManagerHelper.enqueueOneTimeWork(
             context,
-            UpdateAction.WEATHER_FETCH_THEN_REFRESH,
+            UpdateAction.REFRESH_THEN_FETCH,
             ExistingWorkPolicy.REPLACE
         )
         WorkManagerHelper.enqueuePeriodicWork(
